@@ -1,0 +1,51 @@
+name: Build Mir Zagadok Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MirZagadokAndroid_Project.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q MirZagadokAndroid_Project.zip -d project
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > project/MirZagadokAndroid/release-key.jks
+          chmod 600 project/MirZagadokAndroid/release-key.jks
+
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          cd project/MirZagadokAndroid
+          gradle assembleRelease
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mir-Zagadok-Release-APK
+          path: project/MirZagadokAndroid/app/build/outputs/apk/release/*.apk
