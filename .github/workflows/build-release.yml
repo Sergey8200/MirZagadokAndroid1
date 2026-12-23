@@ -42,6 +42,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           cd project/MirZagadokAndroid
+          sed -i '/storeFile rootProject.file("release-key.jks")/a\            storeType "JKS"' app/build.gradle
           gradle assembleRelease
 
       - name: Upload release APK
