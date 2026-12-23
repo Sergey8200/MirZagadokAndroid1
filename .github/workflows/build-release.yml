@@ -42,6 +42,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           cd project/MirZagadokAndroid
+          wc -c release-key.jks
           keytool -list -keystore release-key.jks -storetype JKS -storepass "$KEYSTORE_PASSWORD" -alias mirzagadok
           sed -i '/storeFile rootProject.file("release-key.jks")/a\            storeType "JKS"' app/build.gradle
           gradle assembleRelease
